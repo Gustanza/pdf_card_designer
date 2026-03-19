@@ -1,5 +1,13 @@
 <template>
-  <div class="designer-view">
+  <div class="app-shell" @keydown="onKeyDown" tabindex="-1">
+
+    <!-- Mobile overlay backdrop -->
+    <div v-if="mobileDrawerOpen || mobilePanelOpen" class="mobile-backdrop" @click="closeMobileOverlays" />
+
+    <!-- Toolbar — drawer on mobile, sidebar on desktop -->
+    <Toolbar :class="{ 'toolbar-open': mobileDrawerOpen }" @close="mobileDrawerOpen = false" @save="handleSave" />
+
+    <!-- Main canvas -->
     <main class="canvas-area" @click.self="store.clearSelection()">
 
       <!-- Loading overlay -->
@@ -23,13 +31,12 @@
           </div>
           <h1 class="cta-title">CardForge</h1>
           <p class="cta-sub">PDF Template Designer — drag, drop, and configure dynamic fields</p>
-          <label class="cta-btn" :class="{ dragging: isDragging }"
-            @dragover.prevent="isDragging = true"
-            @dragleave="isDragging = false"
-            @drop.prevent="onDrop">
+          <label class="cta-btn" :class="{ dragging: isDragging }" @dragover.prevent="isDragging = true"
+            @dragleave="isDragging = false" @drop.prevent="onDrop">
             <input type="file" accept=".pdf" @change="onFileInput" style="display:none" />
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0">
-              <path d="M9 1v11M6 4l3-3 3 3M2 13v2a1 1 0 001 1h12a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 1v11M6 4l3-3 3 3M2 13v2a1 1 0 001 1h12a1 1 0 001-1v-2" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             Upload PDF or drop here
           </label>
@@ -62,27 +69,223 @@
 
       <!-- Mobile: selected element properties shortcut -->
       <Transition name="slide-up">
-        <div v-if="store.selectedElement && !store.previewMode" class="mobile-sel-bar" @click="emit('open-panel')">
+        <div v-if="store.selectedElement && !store.previewMode" class="mobile-sel-bar" @click="mobilePanelOpen = true">
           <span class="sel-bar-label">{{ store.selectedElement.label }}</span>
           <span class="sel-bar-hint">Tap to edit properties →</span>
         </div>
       </Transition>
 
     </main>
+
+    <!-- Side panel — bottom sheet on mobile, sidebar on desktop -->
+    <SidePanel :class="{ 'panel-open': mobilePanelOpen }" @close="mobilePanelOpen = false" />
+
+    <!-- Mobile bottom bar -->
+    <div class="mobile-bar">
+      <button class="mobile-bar-btn" @click="mobileDrawerOpen = true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="2" y="3" width="14" height="1.5" rx="0.75" fill="currentColor" />
+          <rect x="2" y="8.25" width="14" height="1.5" rx="0.75" fill="currentColor" />
+          <rect x="2" y="13.5" width="14" height="1.5" rx="0.75" fill="currentColor" />
+        </svg>
+        <span>Fields</span>
+      </button>
+      <button class="mobile-bar-btn" @click="store.togglePreview()">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M1 9s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        <span>{{ store.previewMode ? 'Edit' : 'Preview' }}</span>
+      </button>
+      <button class="mobile-bar-btn" :disabled="!store.selectedElement" @click="mobilePanelOpen = true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5" />
+          <path d="M9 8v5M9 6v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <span>Properties</span>
+      </button>
+      <button class="mobile-bar-btn export-btn-mobile" @click="doExport" :disabled="!store.pages.length">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M3 11v4h12v-4M9 2v9M6 8l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+        <span>Export</span>
+      </button>
+
+      <button class="mobile-bar-btn" @click="handleSave" :disabled="!store.pages.length">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path
+            d="M14 4.5l-3-3H4a1 1 0 00-1 1v12a1 1 0 001 1h10a1 1 0 001-1V5.2a1 1 0 00-.3-.7zM9 12.5a2 2 0 110-4 2 2 0 010 4zM4 1.5h6v4H4v-4z"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Save</span>
+      </button>
+    </div>
+
+    <!-- Save Template Modal -->
+    <SaveTemplateModal :show="showSaveModal" :loading="saveLoading" :checkpoints="checkpointIds"
+      @close="showSaveModal = false" @save="onSaveConfirm" />
+
+    <!-- Success Modal -->
+    <SuccessModal :show="showSuccessModal" @confirm="handleDoneSuccess" />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
+import { db, storage } from '../firebase'
+import { doc, getDoc, collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
+import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
+import Toolbar from '../components/Toolbar.vue'
+import SidePanel from '../components/SidePanel.vue'
 import PdfCanvas from '../components/PdfCanvas.vue'
+import SaveTemplateModal from '../components/SaveTemplateModal.vue'
+import SuccessModal from '../components/SuccessModal.vue'
 import { useTemplateStore } from '../stores/templateStore'
 import { usePdfLoader } from '../utils/usePdfLoader'
+
+const props = defineProps({
+  eventId: {
+    type: String,
+    required: true
+  },
+  tId: {
+    type: String,
+    required: false
+  }
+})
 
 const store = useTemplateStore()
 const { loadFile } = usePdfLoader()
 const isDragging = ref(false)
+const mobileDrawerOpen = ref(false)
+const mobilePanelOpen = ref(false)
+const showSaveModal = ref(false)
+const showSuccessModal = ref(false)
+const saveLoading = ref(false)
 
-const emit = defineEmits(['open-toolbar', 'open-panel'])
+const eventType = ref('private_invitation')
+const checkpointIds = ref([])
+
+function handleSave() {
+  if (eventType.value === 'private_invitation') {
+    showSaveModal.value = true
+  } else {
+    // Standard save logic for other types
+    console.log('Performing standard save for type:', eventType.value)
+  }
+}
+
+async function onSaveConfirm(formData) {
+  if (!store.background.file) {
+    alert('Please upload a PDF background first.')
+    return
+  }
+
+  saveLoading.value = true
+  try {
+    // 1. Upload PDF to Firebase Storage
+    const fileName = `${Date.now()}_${store.background.file.name}`
+    const fileRef = storageRef(storage, `PdfTemplates/${fileName}`)
+
+    console.log('Uploading PDF to Storage...')
+    const uploadResult = await uploadBytes(fileRef, store.background.file)
+    const downloadUrl = await getDownloadURL(uploadResult.ref)
+    console.log('PDF uploaded successfully. URL:', downloadUrl)
+
+    // 2. Save Template to Firestore
+    const templateData = {
+      capacity: formData.capacity,
+      clearAt: formData.clearAt,
+      createdAt: serverTimestamp(),
+      eventId: props.eventId,
+      purpose: formData.purpose,
+      type: formData.cardType, // The card type (SINGLE, DOUBLE, etc)
+      updatedAt: serverTimestamp(),
+      templateUrl: downloadUrl,
+      constraints: store.exportTemplate()
+    }
+
+    console.log(`Saving template to events/${props.eventId}/cards...`, templateData)
+    const docRef = await addDoc(collection(db, 'events', props.eventId, 'cards'), templateData)
+    console.log('Template saved successfully! ID:', docRef.id)
+
+    showSaveModal.value = false
+    showSuccessModal.value = true
+  } catch (error) {
+    console.error('Error in save flow:', error)
+    alert('Failed to save template. Check console for details.')
+  } finally {
+    saveLoading.value = false
+  }
+}
+
+function handleDoneSuccess() {
+  store.reset()
+  showSuccessModal.value = false
+}
+
+// Fetch event details and checkpoints
+async function fetchEventData() {
+  if (props.eventId && props.eventId !== 'new-event') {
+    try {
+      // 1. Fetch Event Document
+      const docRef = doc(db, 'events', props.eventId);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        eventType.value = data.type || 'private_invitation';
+        console.log(`Event Type (ID: ${props.eventId}):`, eventType.value);
+
+        // 2. Fetch Checkpoints Subcollection
+        const checkpointsRef = collection(db, 'events', props.eventId, 'checkpoints');
+        const querySnapshot = await getDocs(checkpointsRef);
+
+        checkpointIds.value = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          name: doc.data().name || 'Unnamed Checkpoint'
+        }));
+        console.log(`Checkpoints for Event ${props.eventId}:`, checkpointIds.value);
+      } else {
+        console.warn(`Event ${props.eventId} not found.`);
+      }
+    } catch (error) {
+      console.error('Error fetching event data:', error);
+    }
+  }
+}
+
+// Auto-open properties panel on mobile when an element is selected
+watch(() => store.selectedElementId, (id) => {
+  if (id && window.innerWidth <= 768) {
+    mobilePanelOpen.value = true
+  }
+})
+
+function closeMobileOverlays() {
+  mobileDrawerOpen.value = false
+  mobilePanelOpen.value = false
+}
+
+function isEditingText() {
+  const tag = document.activeElement?.tagName
+  const type = document.activeElement?.type
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+    document.activeElement?.isContentEditable ||
+    type === 'text' || type === 'number' || type === 'color'
+}
+
+function onKeyDown(e) {
+  if (isEditingText()) return
+  if (e.key === 'Delete' && store.selectedElementId) {
+    store.removeElement(store.selectedElementId)
+  }
+  if (e.key === 'd' && store.selectedElementId) {
+    e.preventDefault()
+    store.duplicateElement(store.selectedElementId)
+  }
+}
 
 async function onFileInput(e) {
   await loadFile(e.target.files[0])
@@ -99,15 +302,45 @@ function onCtrlWheel(e) {
   const delta = e.deltaY > 0 ? -0.05 : 0.05
   store.setZoom(store.zoom + delta)
 }
+
+function doExport() {
+  const data = store.exportTemplate()
+  const json = JSON.stringify(data, null, 2)
+  const blob = new Blob([json], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'card-template.json'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+onMounted(() => {
+  fetchEventData()
+})  
 </script>
 
 <style scoped>
-.designer-view { flex: 1; display: flex; overflow: hidden; }
+.app-shell {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  outline: none;
+  position: relative;
+}
+
+.designer-view {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
 
 .canvas-area {
   flex: 1;
   background: var(--ink-950);
-  background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 0);
   background-size: 24px 24px;
   overflow: hidden;
   position: relative;
@@ -134,23 +367,42 @@ function onCtrlWheel(e) {
 .loading-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(10,10,15,0.8);
+  background: rgba(10, 10, 15, 0.8);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
 }
-.loading-card { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
 .loading-spinner {
-  width: 36px; height: 36px;
+  width: 36px;
+  height: 36px;
   border: 3px solid var(--ink-600);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
-.loading-msg { font-size: 13px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin: 0; }
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-msg {
+  font-size: 13px;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  margin: 0;
+}
 
 /* Empty / CTA */
 .upload-cta {
@@ -160,6 +412,7 @@ function onCtrlWheel(e) {
   align-items: center;
   justify-content: center;
 }
+
 .cta-content {
   display: flex;
   flex-direction: column;
@@ -169,6 +422,7 @@ function onCtrlWheel(e) {
   animation: fadeIn 0.5s ease;
   padding: 24px;
 }
+
 .cta-rings {
   position: relative;
   width: 80px;
@@ -178,20 +432,55 @@ function onCtrlWheel(e) {
   justify-content: center;
   margin-bottom: 4px;
 }
+
 .ring {
   position: absolute;
   border-radius: 50%;
   border: 1px solid;
   animation: ringPulse 3s ease-in-out infinite;
 }
-.ring-1 { width: 80px; height: 80px; border-color: rgba(232,255,90,0.08); animation-delay: 0s; }
-.ring-2 { width: 56px; height: 56px; border-color: rgba(232,255,90,0.14); animation-delay: -1s; }
-.ring-3 { width: 36px; height: 36px; border-color: rgba(232,255,90,0.22); animation-delay: -2s; }
-@keyframes ringPulse {
-  0%, 100% { transform: scale(1); opacity: 0.6; }
-  50% { transform: scale(1.06); opacity: 1; }
+
+.ring-1 {
+  width: 80px;
+  height: 80px;
+  border-color: rgba(232, 255, 90, 0.08);
+  animation-delay: 0s;
 }
-.cta-logo-icon { font-size: 24px; color: var(--accent); z-index: 1; }
+
+.ring-2 {
+  width: 56px;
+  height: 56px;
+  border-color: rgba(232, 255, 90, 0.14);
+  animation-delay: -1s;
+}
+
+.ring-3 {
+  width: 36px;
+  height: 36px;
+  border-color: rgba(232, 255, 90, 0.22);
+  animation-delay: -2s;
+}
+
+@keyframes ringPulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.cta-logo-icon {
+  font-size: 24px;
+  color: var(--accent);
+  z-index: 1;
+}
+
 .cta-title {
   font-family: 'DM Serif Display', serif;
   font-size: 40px;
@@ -199,7 +488,15 @@ function onCtrlWheel(e) {
   margin: 0;
   letter-spacing: -0.03em;
 }
-.cta-sub { font-size: 13px; color: var(--muted); margin: 0; max-width: 320px; line-height: 1.5; }
+
+.cta-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+  max-width: 320px;
+  line-height: 1.5;
+}
+
 .cta-btn {
   margin-top: 6px;
   padding: 12px 28px;
@@ -216,16 +513,20 @@ function onCtrlWheel(e) {
   align-items: center;
   gap: 8px;
 }
-.cta-btn:hover, .cta-btn:active {
+
+.cta-btn:hover,
+.cta-btn:active {
   background: var(--accent-dim);
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(232,255,90,0.2);
+  box-shadow: 0 8px 24px rgba(232, 255, 90, 0.2);
 }
+
 .cta-btn.dragging {
   background: transparent;
   border-color: var(--accent);
   color: var(--accent);
 }
+
 .cta-features {
   display: flex;
   align-items: center;
@@ -246,6 +547,7 @@ function onCtrlWheel(e) {
   gap: 6px;
   pointer-events: none;
 }
+
 .badge {
   display: flex;
   align-items: center;
@@ -256,16 +558,19 @@ function onCtrlWheel(e) {
   font-weight: 600;
   font-family: 'JetBrains Mono', monospace;
 }
+
 .badge-preview {
-  background: rgba(232,255,90,0.1);
+  background: rgba(232, 255, 90, 0.1);
   border: 1px solid var(--accent);
   color: var(--accent);
 }
+
 .badge-info {
-  background: rgba(255,255,255,0.04);
+  background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border);
   color: var(--muted);
 }
+
 .preview-dot {
   width: 6px;
   height: 6px;
@@ -290,28 +595,121 @@ function onCtrlWheel(e) {
   justify-content: space-between;
   gap: 8px;
 }
+
 .sel-bar-label {
   font-size: 13px;
   font-weight: 600;
   color: var(--text);
 }
+
 .sel-bar-hint {
   font-size: 11px;
   color: var(--accent);
   font-family: 'JetBrains Mono', monospace;
 }
 
+/* Mobile backdrop */
+.mobile-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 200;
+}
+
+/* Mobile bottom bar — hidden on desktop */
+.mobile-bar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--ink-900);
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  align-items: stretch;
+}
+
+.mobile-bar-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 10px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: color 0.15s;
+  padding: 0;
+}
+
+.mobile-bar-btn:not(:disabled):active {
+  color: var(--accent);
+}
+
+.mobile-bar-btn:disabled {
+  opacity: 0.3;
+}
+
+.mobile-bar-btn.export-btn-mobile {
+  color: var(--accent);
+}
+
 /* Transitions */
-.fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
-.slide-up-enter-active, .slide-up-leave-active { transition: transform 0.2s, opacity 0.2s; }
-.slide-up-enter-from, .slide-up-leave-to { transform: translateY(12px); opacity: 0; }
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.slide-up-enter-from,
+.slide-up-leave-to {
+  transform: translateY(12px);
+  opacity: 0;
+}
 
 @media (max-width: 768px) {
-  .canvas-area { padding-bottom: 60px; }
-  .canvas-inner { padding: 24px 0 60px; }
-  .cta-title { font-size: 28px; }
-  .mobile-sel-bar { display: flex; }
-  .canvas-badges { top: 8px; right: 8px; }
+  .canvas-area {
+    padding-bottom: 60px;
+  }
+
+  .canvas-inner {
+    padding: 24px 0 60px;
+  }
+
+  .cta-title {
+    font-size: 28px;
+  }
+
+  .mobile-sel-bar {
+    display: flex;
+  }
+
+  .canvas-badges {
+    top: 8px;
+    right: 8px;
+  }
+
+  .mobile-backdrop {
+    display: block;
+  }
+
+  .mobile-bar {
+    display: flex;
+  }
 }
 </style>

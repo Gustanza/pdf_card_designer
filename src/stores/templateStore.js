@@ -140,11 +140,23 @@ export const useTemplateStore = defineStore('template', () => {
     }
   }
 
+  function reset() {
+    background.value = { file: null, url: null }
+    pages.value = []
+    renderedPages.value = []
+    selectedElementId.value = null
+    currentPage.value = 0
+    previewMode.value = false
+    zoom.value = 0.25
+    loading.value = false
+    loadingMessage.value = ''
+  }
+
   return {
     background, pages, renderedPages, selectedElementId, selectedElement,
     currentPage, currentPageData, previewMode, zoom, loading, loadingMessage,
     setPDF, setLoading, addElement, updateElement, removeElement, duplicateElement,
     selectElement, clearSelection, setPage, togglePreview, setZoom,
-    getMockValue, exportTemplate
+    getMockValue, exportTemplate, reset
   }
 })

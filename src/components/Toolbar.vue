@@ -19,7 +19,8 @@
       <input type="file" accept=".pdf" @change="handleUpload" style="display:none" />
       <span class="btn-icon">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-          <path d="M7 1v8M4.5 3.5L7 1l2.5 2.5M1 10v1.5A1.5 1.5 0 002.5 13h9a1.5 1.5 0 001.5-1.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 1v8M4.5 3.5L7 1l2.5 2.5M1 10v1.5A1.5 1.5 0 002.5 13h9a1.5 1.5 0 001.5-1.5V10"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </span>
       <span class="btn-label">{{ hasPDF ? 'Replace PDF' : 'Upload PDF' }}</span>
@@ -31,11 +32,8 @@
       <!-- Page navigation -->
       <div class="section-label">Pages</div>
       <div class="page-nav">
-        <button
-          v-for="(page, i) in store.pages" :key="i"
-          class="page-btn" :class="{ active: store.currentPage === i }"
-          @click="store.setPage(i)"
-        >
+        <button v-for="(page, i) in store.pages" :key="i" class="page-btn" :class="{ active: store.currentPage === i }"
+          @click="store.setPage(i)">
           <span class="page-num">{{ i + 1 }}</span>
           <span class="page-els">{{ page.elements.length }} el</span>
         </button>
@@ -46,37 +44,36 @@
       <!-- Predefined elements -->
       <div class="section-label">Field Types</div>
       <div class="predef-grid">
-        <button
-          v-for="def in PREDEFINED_ELEMENTS" :key="def.id"
-          class="predef-btn"
-          :class="{ 'predef-qr': def.type === 'qr' }"
-          :title="def.key"
-          @click="addPredefined(def.id)"
-        >
+        <button v-for="def in PREDEFINED_ELEMENTS" :key="def.id" class="predef-btn"
+          :class="{ 'predef-qr': def.type === 'qr' }" :title="def.key" @click="addPredefined(def.id)">
           <span class="predef-icon">
             <!-- person -->
             <svg v-if="def.icon === 'person'" width="15" height="15" viewBox="0 0 15 15" fill="none">
-              <circle cx="7.5" cy="4.5" r="2.5" stroke="currentColor" stroke-width="1.4"/>
-              <path d="M2 13c0-3 2.5-5 5.5-5s5.5 2 5.5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="7.5" cy="4.5" r="2.5" stroke="currentColor" stroke-width="1.4" />
+              <path d="M2 13c0-3 2.5-5 5.5-5s5.5 2 5.5 5" stroke="currentColor" stroke-width="1.4"
+                stroke-linecap="round" />
             </svg>
             <!-- tag -->
             <svg v-else-if="def.icon === 'tag'" width="15" height="15" viewBox="0 0 15 15" fill="none">
-              <path d="M1.5 1.5h5l6.5 6.5-5 5L1.5 6.5v-5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
-              <circle cx="4.5" cy="4.5" r="1" fill="currentColor"/>
+              <path d="M1.5 1.5h5l6.5 6.5-5 5L1.5 6.5v-5z" stroke="currentColor" stroke-width="1.4"
+                stroke-linejoin="round" />
+              <circle cx="4.5" cy="4.5" r="1" fill="currentColor" />
             </svg>
             <!-- hash -->
             <svg v-else-if="def.icon === 'hash'" width="15" height="15" viewBox="0 0 15 15" fill="none">
-              <path d="M5 2l-1.5 11M11.5 2L10 13M2 5.5h11M1.5 9.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M5 2l-1.5 11M11.5 2L10 13M2 5.5h11M1.5 9.5h11" stroke="currentColor" stroke-width="1.4"
+                stroke-linecap="round" />
             </svg>
             <!-- qr -->
             <svg v-else-if="def.icon === 'qr'" width="15" height="15" viewBox="0 0 15 15" fill="none">
-              <rect x="1" y="1" width="5" height="5" rx="0.5" stroke="currentColor" stroke-width="1.4"/>
-              <rect x="9" y="1" width="5" height="5" rx="0.5" stroke="currentColor" stroke-width="1.4"/>
-              <rect x="1" y="9" width="5" height="5" rx="0.5" stroke="currentColor" stroke-width="1.4"/>
-              <rect x="2.5" y="2.5" width="2" height="2" fill="currentColor"/>
-              <rect x="10.5" y="2.5" width="2" height="2" fill="currentColor"/>
-              <rect x="2.5" y="10.5" width="2" height="2" fill="currentColor"/>
-              <path d="M9 9h2M11 9h3M9 11h1.5M11 11v1.5M11 13v1.5M13 11v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              <rect x="1" y="1" width="5" height="5" rx="0.5" stroke="currentColor" stroke-width="1.4" />
+              <rect x="9" y="1" width="5" height="5" rx="0.5" stroke="currentColor" stroke-width="1.4" />
+              <rect x="1" y="9" width="5" height="5" rx="0.5" stroke="currentColor" stroke-width="1.4" />
+              <rect x="2.5" y="2.5" width="2" height="2" fill="currentColor" />
+              <rect x="10.5" y="2.5" width="2" height="2" fill="currentColor" />
+              <rect x="2.5" y="10.5" width="2" height="2" fill="currentColor" />
+              <path d="M9 9h2M11 9h3M9 11h1.5M11 11v1.5M11 13v1.5M13 11v3" stroke="currentColor" stroke-width="1.2"
+                stroke-linecap="round" />
             </svg>
           </span>
           <span class="predef-label">{{ def.label }}</span>
@@ -101,13 +98,8 @@
       <div class="zoom-row">
         <button class="zoom-btn" @click="store.setZoom(store.zoom - 0.1)">−</button>
         <div class="zoom-input-wrap">
-          <input
-            type="number"
-            class="zoom-input"
-            :value="Math.round(store.zoom * 100)"
-            @change="store.setZoom(+$event.target.value / 100)"
-            step="5"
-          />
+          <input type="number" class="zoom-input" :value="Math.round(store.zoom * 100)"
+            @change="store.setZoom(+$event.target.value / 100)" step="5" />
           <span class="zoom-unit">%</span>
         </div>
         <button class="zoom-btn" @click="store.setZoom(store.zoom + 0.1)">+</button>
@@ -126,8 +118,8 @@
       <button class="tool-btn preview-btn" :class="{ active: store.previewMode }" @click="store.togglePreview()">
         <span class="btn-icon">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M1 7s2-5 6-5 6 5 6 5-2 5-6 5-6-5-6-5z" stroke="currentColor" stroke-width="1.4"/>
-            <circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M1 7s2-5 6-5 6 5 6 5-2 5-6 5-6-5-6-5z" stroke="currentColor" stroke-width="1.4" />
+            <circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.4" />
           </svg>
         </span>
         <span class="btn-label">{{ store.previewMode ? 'Edit Mode' : 'Preview Mode' }}</span>
@@ -136,10 +128,22 @@
       <button class="tool-btn export-btn" @click="doExport">
         <span class="btn-icon">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M2.5 9v2.5h9V9M7 1.5v7M4.5 6L7 8.5 9.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2.5 9v2.5h9V9M7 1.5v7M4.5 6L7 8.5 9.5 6" stroke="currentColor" stroke-width="1.4"
+              stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </span>
         <span class="btn-label">Export JSON</span>
+      </button>
+
+      <button class="tool-btn save-btn" @click="emit('save')">
+        <span class="btn-icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path
+              d="M12 4.5l-3-3H2a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1V5.2a1 1 0 00-.3-.7zM7 12.5a2 2 0 110-4 2 2 0 010 4zM2 1.5h6v4H2v-4z"
+              stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="btn-label">Save Template</span>
       </button>
     </template>
   </aside>
@@ -153,7 +157,7 @@ import { usePdfLoader } from '../utils/usePdfLoader'
 
 const store = useTemplateStore()
 const { loadFile } = usePdfLoader()
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'save'])
 const hasPDF = computed(() => store.pages.length > 0)
 
 async function handleUpload(e) {
@@ -206,13 +210,41 @@ function doExport() {
   gap: 10px;
   padding: 4px 4px 12px;
 }
-.logo-icon { font-size: 22px; color: var(--accent); line-height: 1; }
-.logo-text { display: flex; flex-direction: column; }
-.logo-name { font-family: 'DM Serif Display', serif; font-size: 16px; color: var(--text); line-height: 1; }
-.logo-sub { font-size: 10px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
 
-.toolbar-divider { height: 1px; background: var(--border); margin: 6px 0; }
-.toolbar-spacer { flex: 1; }
+.logo-icon {
+  font-size: 22px;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 16px;
+  color: var(--text);
+  line-height: 1;
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.toolbar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 6px 0;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
 
 .section-label {
   font-size: 10px;
@@ -241,12 +273,52 @@ function doExport() {
   text-align: left;
   width: 100%;
 }
-.tool-btn:hover { background: var(--ink-700); border-color: var(--ink-500); color: var(--text); }
-.tool-btn.active { background: rgba(232,255,90,0.1); border-color: var(--accent); color: var(--accent); }
-.btn-icon { width: 18px; text-align: center; flex-shrink: 0; color: inherit; display: flex; align-items: center; justify-content: center; }
-.upload-btn { border-style: dashed; }
-.export-btn { border-color: var(--accent); color: var(--accent); background: rgba(232,255,90,0.05); }
-.export-btn:hover { background: rgba(232,255,90,0.15); }
+
+.tool-btn:hover {
+  background: var(--ink-700);
+  border-color: var(--ink-500);
+  color: var(--text);
+}
+
+.tool-btn.active {
+  background: rgba(232, 255, 90, 0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-icon {
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-btn {
+  border-style: dashed;
+}
+
+.export-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(232, 255, 90, 0.05);
+}
+
+.export-btn:hover {
+  background: rgba(232, 255, 90, 0.15);
+}
+
+.save-btn {
+  border-color: var(--text);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.save-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
 
 /* Predefined grid */
 .predef-grid {
@@ -254,6 +326,7 @@ function doExport() {
   flex-direction: column;
   gap: 5px;
 }
+
 .predef-btn {
   display: grid;
   grid-template-columns: 22px 1fr;
@@ -274,6 +347,7 @@ function doExport() {
   position: relative;
   overflow: hidden;
 }
+
 .predef-btn::before {
   content: '';
   position: absolute;
@@ -285,21 +359,29 @@ function doExport() {
   opacity: 0;
   transition: opacity 0.15s;
 }
+
 .predef-btn:hover {
   background: var(--ink-700);
-  border-color: rgba(232,255,90,0.3);
+  border-color: rgba(232, 255, 90, 0.3);
   color: var(--text);
 }
-.predef-btn:hover::before { opacity: 1; }
-.predef-btn:active { transform: scale(0.98); }
+
+.predef-btn:hover::before {
+  opacity: 1;
+}
+
+.predef-btn:active {
+  transform: scale(0.98);
+}
 
 .predef-btn.predef-qr {
-  border-color: rgba(232,255,90,0.2);
-  background: rgba(232,255,90,0.04);
+  border-color: rgba(232, 255, 90, 0.2);
+  background: rgba(232, 255, 90, 0.04);
 }
+
 .predef-btn.predef-qr:hover {
-  background: rgba(232,255,90,0.1);
-  border-color: rgba(232,255,90,0.5);
+  background: rgba(232, 255, 90, 0.1);
+  border-color: rgba(232, 255, 90, 0.5);
 }
 
 .predef-icon {
@@ -312,6 +394,7 @@ function doExport() {
   color: var(--accent);
   flex-shrink: 0;
 }
+
 .predef-label {
   grid-area: label;
   font-size: 12px;
@@ -319,6 +402,7 @@ function doExport() {
   color: var(--text);
   line-height: 1.2;
 }
+
 .predef-key {
   grid-area: key;
   font-size: 10px;
@@ -328,7 +412,12 @@ function doExport() {
 }
 
 /* Page nav */
-.page-nav { display: flex; flex-direction: column; gap: 4px; }
+.page-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .page-btn {
   display: flex;
   align-items: center;
@@ -343,10 +432,26 @@ function doExport() {
   font-family: 'JetBrains Mono', monospace;
   transition: all 0.15s;
 }
-.page-btn:hover { background: var(--ink-700); color: var(--text); }
-.page-btn.active { background: var(--ink-700); border-color: var(--accent); color: var(--accent); }
-.page-num { font-weight: 600; }
-.page-els { font-size: 10px; color: var(--muted); }
+
+.page-btn:hover {
+  background: var(--ink-700);
+  color: var(--text);
+}
+
+.page-btn.active {
+  background: var(--ink-700);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.page-num {
+  font-weight: 600;
+}
+
+.page-els {
+  font-size: 10px;
+  color: var(--muted);
+}
 
 /* Zoom */
 .zoom-row {
@@ -355,6 +460,7 @@ function doExport() {
   gap: 6px;
   padding: 0 4px;
 }
+
 .zoom-btn {
   width: 28px;
   height: 28px;
@@ -372,13 +478,18 @@ function doExport() {
   transition: background 0.1s;
   padding: 0;
 }
-.zoom-btn:hover { background: var(--ink-700); }
+
+.zoom-btn:hover {
+  background: var(--ink-700);
+}
+
 .zoom-input-wrap {
   flex: 1;
   position: relative;
   display: flex;
   align-items: center;
 }
+
 .zoom-input {
   width: 100%;
   background: var(--ink-800);
@@ -393,9 +504,17 @@ function doExport() {
   transition: border-color 0.15s;
   -moz-appearance: textfield;
 }
+
 .zoom-input::-webkit-inner-spin-button,
-.zoom-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-.zoom-input:focus { border-color: var(--accent); }
+.zoom-input::-webkit-outer-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.zoom-input:focus {
+  border-color: var(--accent);
+}
+
 .zoom-unit {
   position: absolute;
   right: 8px;
@@ -404,12 +523,14 @@ function doExport() {
   font-family: 'JetBrains Mono', monospace;
   pointer-events: none;
 }
+
 .zoom-presets {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   padding: 0 4px;
 }
+
 .zoom-preset {
   padding: 5px 2px;
   background: transparent;
@@ -422,7 +543,12 @@ function doExport() {
   transition: all 0.15s;
   text-align: center;
 }
-.zoom-preset:hover { color: var(--text); border-color: var(--ink-500); background: var(--ink-700); }
+
+.zoom-preset:hover {
+  color: var(--text);
+  border-color: var(--ink-500);
+  background: var(--ink-700);
+}
 
 /* Mobile drawer */
 .close-btn {
@@ -443,7 +569,10 @@ function doExport() {
   line-height: 1;
   transition: all 0.15s;
 }
-.close-btn:hover { color: var(--text); }
+
+.close-btn:hover {
+  color: var(--text);
+}
 
 @media (max-width: 768px) {
   .toolbar {
@@ -455,11 +584,15 @@ function doExport() {
     transform: translateX(-100%);
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     padding-bottom: 80px;
-    box-shadow: 4px 0 32px rgba(0,0,0,0.5);
+    box-shadow: 4px 0 32px rgba(0, 0, 0, 0.5);
   }
+
   .toolbar-open {
     transform: translateX(0) !important;
   }
-  .close-btn { display: flex; }
+
+  .close-btn {
+    display: flex;
+  }
 }
 </style>
