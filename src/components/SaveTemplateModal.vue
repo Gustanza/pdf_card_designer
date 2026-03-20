@@ -75,6 +75,10 @@ const props = defineProps({
     checkpoints: {
         type: Array,
         default: () => []
+    },
+    initialData: {
+        type: Object,
+        default: () => ({})
     }
 })
 
@@ -88,8 +92,8 @@ const formData = reactive({
 })
 
 const isValid = computed(() => {
-    return formData.cardType.trim() !== '' &&
-        formData.purpose !== '' &&
+    return formData.cardType &&
+        formData.purpose &&
         formData.capacity > 0 &&
         formData.clearAt.length > 0
 })
@@ -100,13 +104,13 @@ function onSave() {
     }
 }
 
-// Reset form when opened
+// Reset or pre-fill form when opened
 watch(() => props.show, (isShowing) => {
     if (isShowing) {
-        formData.cardType = ''
-        formData.purpose = 'invitation'
-        formData.capacity = 1
-        formData.clearAt = []
+        formData.cardType = props.initialData.type || ''
+        formData.purpose = props.initialData.purpose || 'invitation'
+        formData.capacity = props.initialData.capacity || 1
+        formData.clearAt = props.initialData.clearAt ? [...props.initialData.clearAt] : []
     }
 })
 </script>

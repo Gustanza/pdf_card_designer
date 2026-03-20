@@ -140,6 +140,16 @@ export const useTemplateStore = defineStore('template', () => {
     }
   }
 
+  function setTemplate(templateData) {
+    if (!templateData.pages) return
+    pages.value = templateData.pages.map(p => ({
+      pageNumber: p.pageNumber,
+      width: p.width,
+      height: p.height,
+      elements: [...p.elements]
+    }))
+  }
+
   function reset() {
     background.value = { file: null, url: null }
     pages.value = []
@@ -157,6 +167,6 @@ export const useTemplateStore = defineStore('template', () => {
     currentPage, currentPageData, previewMode, zoom, loading, loadingMessage,
     setPDF, setLoading, addElement, updateElement, removeElement, duplicateElement,
     selectElement, clearSelection, setPage, togglePreview, setZoom,
-    getMockValue, exportTemplate, reset
+    getMockValue, exportTemplate, reset, setTemplate
   }
 })

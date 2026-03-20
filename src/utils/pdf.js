@@ -6,8 +6,16 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url
 ).toString()
 
-export async function loadPDF(file) {
-  const arrayBuffer = await file.arrayBuffer()
+export async function loadPDF(source) {
+  let arrayBuffer
+  if (typeof source === 'string') {
+    // It's a URL
+    const response = await fetch(source)
+    arrayBuffer = await response.arrayBuffer()
+  } else {
+    // It's a File object
+    arrayBuffer = await source.arrayBuffer()
+  }
   const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer })
   const pdf = await loadingTask.promise
   return pdf

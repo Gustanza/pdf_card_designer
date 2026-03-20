@@ -29,7 +29,7 @@
             <div class="ring ring-3" />
             <div class="cta-logo-icon">⬡</div>
           </div>
-          <h1 class="cta-title">CardForge</h1>
+          <h1 class="cta-title">Haflaway Designer</h1>
           <p class="cta-sub">PDF Template Designer — drag, drop, and configure dynamic fields</p>
           <label class="cta-btn" :class="{ dragging: isDragging }" @dragover.prevent="isDragging = true"
             @dragleave="isDragging = false" @drop.prevent="onDrop">
@@ -124,7 +124,7 @@
 
     <!-- Save Template Modal -->
     <SaveTemplateModal :show="showSaveModal" :loading="saveLoading" :checkpoints="checkpointIds"
-      @close="showSaveModal = false" @save="onSaveConfirm" />
+      :initial-data="templateMetadata" @close="showSaveModal = false" @save="onSaveConfirm" />
 
     <!-- Success Modal -->
     <SuccessModal :show="showSuccessModal" @confirm="handleDoneSuccess" />
@@ -134,7 +134,7 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue'
 import { db, storage } from '../firebase'
-import { doc, getDoc, collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, collection, getDocs, addDoc, setDoc } from 'firebase/firestore';
 import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import Toolbar from '../components/Toolbar.vue'
 import SidePanel from '../components/SidePanel.vue'
@@ -166,6 +166,7 @@ const saveLoading = ref(false)
 
 const eventType = ref('private_invitation')
 const checkpointIds = ref([])
+const templateMetadata = ref({})
 
 function handleSave() {
   if (eventType.value === 'private_invitation') {
@@ -177,44 +178,53 @@ function handleSave() {
 }
 
 async function onSaveConfirm(formData) {
-  if (!store.background.file) {
-    alert('Please upload a PDF background first.')
-    return
-  }
-
   saveLoading.value = true
   try {
-    // 1. Upload PDF to Firebase Storage
-    const fileName = `${Date.now()}_${store.background.file.name}`
-    const fileRef = storageRef(storage, `PdfTemplates/${fileName}`)
+    let downloadUrl = templateMetadata.value.templateUrl
 
-    console.log('Uploading PDF to Storage...')
-    const uploadResult = await uploadBytes(fileRef, store.background.file)
-    const downloadUrl = await getDownloadURL(uploadResult.ref)
-    console.log('PDF uploaded successfully. URL:', downloadUrl)
+    // 1. Upload PDF only if it's a new file (not a URL string)
+    if (store.background.file instanceof File) {
+      const fileName = `${Date.now()}_${store.background.file.name}`
+      const fileRef = storageRef(storage, `PdfTemplates/${fileName}`)
 
-    // 2. Save Template to Firestore
+      console.log('Uploading new PDF to Storage...')
+      const uploadResult = await uploadBytes(fileRef, store.background.file)
+      downloadUrl = await getDownloadURL(uploadResult.ref)
+      console.log('PDF uploaded successfully. URL:', downloadUrl)
+    }
+
+    if (!downloadUrl) {
+      throw new Error('No PDF background found. Please upload a PDF first.')
+    }
+
+    // 2. Prepare Data
+    const now = new Date().toISOString()
     const templateData = {
       capacity: formData.capacity,
       clearAt: formData.clearAt,
-      createdAt: serverTimestamp(),
       eventId: props.eventId,
       purpose: formData.purpose,
-      type: formData.cardType, // The card type (SINGLE, DOUBLE, etc)
-      updatedAt: serverTimestamp(),
+      type: formData.cardType,
+      updatedAt: now,
       templateUrl: downloadUrl,
       constraints: store.exportTemplate()
     }
 
-    console.log(`Saving template to events/${props.eventId}/cards...`, templateData)
-    const docRef = await addDoc(collection(db, 'events', props.eventId, 'cards'), templateData)
-    console.log('Template saved successfully! ID:', docRef.id)
+    // 3. Save to Firestore (Subcollection: events/:eventId/cards)
+    if (!props.tId || props.tId === 'create') {
+      templateData.createdAt = now
+      console.log(`Creating new template in events/${props.eventId}/cards...`)
+      await addDoc(collection(db, 'events', props.eventId, 'cards'), templateData)
+    } else {
+      console.log(`Updating existing template: events/${props.eventId}/cards/${props.tId}`)
+      await setDoc(doc(db, 'events', props.eventId, 'cards', props.tId), templateData, { merge: true })
+    }
 
     showSaveModal.value = false
     showSuccessModal.value = true
   } catch (error) {
     console.error('Error in save flow:', error)
-    alert('Failed to save template. Check console for details.')
+    alert('Failed to save template: ' + error.message)
   } finally {
     saveLoading.value = false
   }
@@ -223,6 +233,40 @@ async function onSaveConfirm(formData) {
 function handleDoneSuccess() {
   store.reset()
   showSuccessModal.value = false
+  templateMetadata.value = {}
+}
+
+async function fetchTemplateData() {
+  if (props.eventId && props.tId && props.tId !== 'create') {
+    store.setLoading(true, 'Fetching template design...')
+    try {
+      const docRef = doc(db, 'events', props.eventId, 'cards', props.tId)
+      const docSnap = await getDoc(docRef)
+
+      if (docSnap.exists()) {
+        const data = docSnap.data()
+        templateMetadata.value = data
+
+        // Load PDF from URL
+        if (data.templateUrl) {
+          console.log('Loading template PDF from URL:', data.templateUrl)
+          await loadFile(data.templateUrl)
+        }
+
+        // Apply constraints
+        if (data.constraints) {
+          console.log('Applying template constraints...')
+          store.setTemplate(data.constraints)
+        }
+      } else {
+        console.warn('Template not found:', props.tId)
+      }
+    } catch (error) {
+      console.error('Error fetching template:', error)
+    } finally {
+      store.setLoading(false)
+    }
+  }
 }
 
 // Fetch event details and checkpoints
@@ -317,7 +361,8 @@ function doExport() {
 
 onMounted(() => {
   fetchEventData()
-})  
+  fetchTemplateData()
+})
 </script>
 
 <style scoped>

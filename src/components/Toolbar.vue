@@ -6,8 +6,8 @@
     <div class="toolbar-logo">
       <span class="logo-icon">⬡</span>
       <div class="logo-text">
-        <span class="logo-name">CardForge</span>
-        <span class="logo-sub">Template Designer</span>
+        <span class="logo-name">Haflaway</span>
+        <span class="logo-sub">Designer</span>
       </div>
     </div>
 

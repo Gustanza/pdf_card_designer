@@ -4,15 +4,17 @@ import { loadPDF, extractAllPages } from './pdf'
 export function usePdfLoader() {
   const store = useTemplateStore()
 
-  async function loadFile(file) {
-    if (!file) return
+  async function loadFile(source) {
+    if (!source) return
     store.setLoading(true, 'Reading PDF…')
     try {
-      const url = URL.createObjectURL(file)
-      const pdf = await loadPDF(file)
+      const isUrl = typeof source === 'string'
+      const url = isUrl ? source : URL.createObjectURL(source)
+
+      const pdf = await loadPDF(source)
       store.setLoading(true, `Rendering ${pdf.numPages} page${pdf.numPages > 1 ? 's' : ''}…`)
       const pages = await extractAllPages(pdf)
-      store.setPDF(file, url, pages, pages)
+      store.setPDF(source, url, pages, pages)
     } catch (err) {
       console.error('PDF load error', err)
       alert('Failed to load PDF. Please try a different file.')
