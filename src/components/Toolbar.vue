@@ -64,6 +64,12 @@
               <path d="M5 2l-1.5 11M11.5 2L10 13M2 5.5h11M1.5 9.5h11" stroke="currentColor" stroke-width="1.4"
                 stroke-linecap="round" />
             </svg>
+            <!-- label -->
+            <svg v-else-if="def.icon === 'label'" width="15" height="15" viewBox="0 0 15 15" fill="none">
+              <rect x="1.5" y="3.5" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4" />
+              <path d="M4 6h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M4 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
             <!-- qr -->
             <svg v-else-if="def.icon === 'qr'" width="15" height="15" viewBox="0 0 15 15" fill="none">
               <rect x="1" y="1" width="5" height="5" rx="0.5" stroke="currentColor" stroke-width="1.4" />

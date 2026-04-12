@@ -82,7 +82,7 @@
 
     <!-- Mobile bottom bar -->
     <div class="mobile-bar">
-      <button class="mobile-bar-btn" @click="mobileDrawerOpen = true">
+      <button class="mobile-bar-btn" @click="mobileDrawerOpen = !mobileDrawerOpen">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <rect x="2" y="3" width="14" height="1.5" rx="0.75" fill="currentColor" />
           <rect x="2" y="8.25" width="14" height="1.5" rx="0.75" fill="currentColor" />
@@ -97,7 +97,7 @@
         </svg>
         <span>{{ store.previewMode ? 'Edit' : 'Preview' }}</span>
       </button>
-      <button class="mobile-bar-btn" :disabled="!store.selectedElement" @click="mobilePanelOpen = true">
+      <button class="mobile-bar-btn" :disabled="!store.selectedElement" @click="mobilePanelOpen = !mobilePanelOpen">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5" />
           <path d="M9 8v5M9 6v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
@@ -639,6 +639,7 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  z-index: 150;
 }
 
 .sel-bar-label {
@@ -672,7 +673,7 @@ onMounted(() => {
   height: 60px;
   background: var(--ink-900);
   border-top: 1px solid var(--border);
-  z-index: 100;
+  z-index: 400;
   align-items: stretch;
 }
 
@@ -742,6 +743,7 @@ onMounted(() => {
 
   .mobile-sel-bar {
     display: flex;
+    bottom: 68px;
   }
 
   .canvas-badges {

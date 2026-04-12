@@ -1,9 +1,9 @@
 <template>
-  <aside class="side-panel">
-    <div class="panel-header">
+  <aside class="side-panel" :class="{ 'is-swiping': isSwiping }" :style="mobileStyle">
+    <div class="panel-header" @touchstart="onTouchStart" @touchmove="onTouchMove" @touchend="onTouchEnd">
       <span class="panel-title">Properties</span>
       <span class="panel-sub" v-if="el">{{ el.type === 'text' ? 'Text' : 'QR Code' }}</span>
-      <button class="panel-close-btn" @click="$emit('close')">✕</button>
+      <button class="panel-close-btn" @click.stop="$emit('close')">✕</button>
     </div>
 
     <!-- No selection -->
@@ -17,18 +17,14 @@
       <!-- Common fields -->
       <div class="prop-section">
         <div class="prop-section-label">
-        Identity
-        <span v-if="el.predefinedId" class="predef-type-badge">predefined</span>
-      </div>
+          Identity
+          <span v-if="el.predefinedId" class="predef-type-badge">predefined</span>
+        </div>
 
         <div class="prop-field">
           <label>Label</label>
-          <input
-            type="text"
-            :value="el.label"
-            @input="update('label', $event.target.value)"
-            placeholder="Display label"
-          />
+          <input type="text" :value="el.label" @input="update('label', $event.target.value)"
+            placeholder="Display label" />
         </div>
 
         <div class="prop-field">
@@ -36,22 +32,17 @@
             Key
             <span v-if="el.predefinedId" class="key-locked-badge">
               <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
-                <rect x="1.5" y="4" width="6" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2"/>
-                <path d="M3 4V2.5a1.5 1.5 0 013 0V4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <rect x="1.5" y="4" width="6" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2" />
+                <path d="M3 4V2.5a1.5 1.5 0 013 0V4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
               </svg>
               locked
             </span>
           </label>
-          <input
-            type="text"
-            :value="el.key"
-            :disabled="!!el.predefinedId"
+          <input type="text" :value="el.key" :disabled="!!el.predefinedId"
             :class="{ 'input-locked': !!el.predefinedId }"
-            @input="!el.predefinedId && update('key', $event.target.value)"
-            placeholder="data_key"
-            class="monospace"
-          />
-          <span class="field-hint">{{ el.predefinedId ? 'Auto-set by field type' : 'Used by backend to fill data' }}</span>
+            @input="!el.predefinedId && update('key', $event.target.value)" placeholder="data_key" class="monospace" />
+          <span class="field-hint">{{ el.predefinedId ? 'Auto-set by field type' : 'Used by backend to fill data'
+          }}</span>
         </div>
       </div>
 
@@ -61,19 +52,23 @@
         <div class="prop-grid-2">
           <div class="prop-field">
             <label>X%</label>
-            <input type="number" :value="pctX" @change="update('x', +$event.target.value / 100)" min="0" max="100" step="0.1" />
+            <input type="number" :value="pctX" @change="update('x', +$event.target.value / 100)" min="0" max="100"
+              step="0.1" />
           </div>
           <div class="prop-field">
             <label>Y%</label>
-            <input type="number" :value="pctY" @change="update('y', +$event.target.value / 100)" min="0" max="100" step="0.1" />
+            <input type="number" :value="pctY" @change="update('y', +$event.target.value / 100)" min="0" max="100"
+              step="0.1" />
           </div>
           <div class="prop-field">
             <label>W%</label>
-            <input type="number" :value="pctW" @change="update('width', +$event.target.value / 100)" min="1" max="100" step="0.1" />
+            <input type="number" :value="pctW" @change="update('width', +$event.target.value / 100)" min="1" max="100"
+              step="0.1" />
           </div>
           <div class="prop-field">
             <label>H%</label>
-            <input type="number" :value="pctH" @change="update('height', +$event.target.value / 100)" min="1" max="100" step="0.1" />
+            <input type="number" :value="pctH" @change="update('height', +$event.target.value / 100)" min="1" max="100"
+              step="0.1" />
           </div>
         </div>
       </div>
@@ -85,27 +80,27 @@
         <div class="align-group">
           <div class="align-row-label">Horizontal</div>
           <div class="align-row">
-            <button class="align-page-btn" title="Align left" @click="alignToPage('left')">
+            <button class="align-page-btn" title="Align left" :class="{ active: isPageAligned('left') }" @click="alignToPage('left')">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <rect x="2" y="1" width="1.5" height="14" rx="0.75" fill="currentColor"/>
-                <rect x="4" y="4" width="8" height="3" rx="1" fill="currentColor" opacity="0.9"/>
-                <rect x="4" y="9" width="5" height="3" rx="1" fill="currentColor" opacity="0.5"/>
+                <rect x="2" y="1" width="1.5" height="14" rx="0.75" fill="currentColor" />
+                <rect x="4" y="4" width="8" height="3" rx="1" fill="currentColor" opacity="0.9" />
+                <rect x="4" y="9" width="5" height="3" rx="1" fill="currentColor" opacity="0.5" />
               </svg>
               <span>Left</span>
             </button>
-            <button class="align-page-btn" title="Center horizontally" @click="alignToPage('hcenter')">
+            <button class="align-page-btn" title="Center horizontally" :class="{ active: isPageAligned('hcenter') }" @click="alignToPage('hcenter')">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <rect x="7.25" y="1" width="1.5" height="14" rx="0.75" fill="currentColor"/>
-                <rect x="3" y="4" width="10" height="3" rx="1" fill="currentColor" opacity="0.9"/>
-                <rect x="4.5" y="9" width="7" height="3" rx="1" fill="currentColor" opacity="0.5"/>
+                <rect x="7.25" y="1" width="1.5" height="14" rx="0.75" fill="currentColor" />
+                <rect x="3" y="4" width="10" height="3" rx="1" fill="currentColor" opacity="0.9" />
+                <rect x="4.5" y="9" width="7" height="3" rx="1" fill="currentColor" opacity="0.5" />
               </svg>
               <span>Center</span>
             </button>
-            <button class="align-page-btn" title="Align right" @click="alignToPage('right')">
+            <button class="align-page-btn" title="Align right" :class="{ active: isPageAligned('right') }" @click="alignToPage('right')">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <rect x="12.5" y="1" width="1.5" height="14" rx="0.75" fill="currentColor"/>
-                <rect x="4" y="4" width="8" height="3" rx="1" fill="currentColor" opacity="0.9"/>
-                <rect x="7" y="9" width="5" height="3" rx="1" fill="currentColor" opacity="0.5"/>
+                <rect x="12.5" y="1" width="1.5" height="14" rx="0.75" fill="currentColor" />
+                <rect x="4" y="4" width="8" height="3" rx="1" fill="currentColor" opacity="0.9" />
+                <rect x="7" y="9" width="5" height="3" rx="1" fill="currentColor" opacity="0.5" />
               </svg>
               <span>Right</span>
             </button>
@@ -115,27 +110,27 @@
         <div class="align-group">
           <div class="align-row-label">Vertical</div>
           <div class="align-row">
-            <button class="align-page-btn" title="Align top" @click="alignToPage('top')">
+            <button class="align-page-btn" title="Align top" :class="{ active: isPageAligned('top') }" @click="alignToPage('top')">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <rect x="1" y="2" width="14" height="1.5" rx="0.75" fill="currentColor"/>
-                <rect x="4" y="4" width="3" height="8" rx="1" fill="currentColor" opacity="0.9"/>
-                <rect x="9" y="4" width="3" height="5" rx="1" fill="currentColor" opacity="0.5"/>
+                <rect x="1" y="2" width="14" height="1.5" rx="0.75" fill="currentColor" />
+                <rect x="4" y="4" width="3" height="8" rx="1" fill="currentColor" opacity="0.9" />
+                <rect x="9" y="4" width="3" height="5" rx="1" fill="currentColor" opacity="0.5" />
               </svg>
               <span>Top</span>
             </button>
-            <button class="align-page-btn" title="Center vertically" @click="alignToPage('vcenter')">
+            <button class="align-page-btn" title="Center vertically" :class="{ active: isPageAligned('vcenter') }" @click="alignToPage('vcenter')">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <rect x="1" y="7.25" width="14" height="1.5" rx="0.75" fill="currentColor"/>
-                <rect x="4" y="3" width="3" height="10" rx="1" fill="currentColor" opacity="0.9"/>
-                <rect x="9" y="4.5" width="3" height="7" rx="1" fill="currentColor" opacity="0.5"/>
+                <rect x="1" y="7.25" width="14" height="1.5" rx="0.75" fill="currentColor" />
+                <rect x="4" y="3" width="3" height="10" rx="1" fill="currentColor" opacity="0.9" />
+                <rect x="9" y="4.5" width="3" height="7" rx="1" fill="currentColor" opacity="0.5" />
               </svg>
               <span>Middle</span>
             </button>
-            <button class="align-page-btn" title="Align bottom" @click="alignToPage('bottom')">
+            <button class="align-page-btn" title="Align bottom" :class="{ active: isPageAligned('bottom') }" @click="alignToPage('bottom')">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <rect x="1" y="12.5" width="14" height="1.5" rx="0.75" fill="currentColor"/>
-                <rect x="4" y="4" width="3" height="8" rx="1" fill="currentColor" opacity="0.9"/>
-                <rect x="9" y="7" width="3" height="5" rx="1" fill="currentColor" opacity="0.5"/>
+                <rect x="1" y="12.5" width="14" height="1.5" rx="0.75" fill="currentColor" />
+                <rect x="4" y="4" width="3" height="8" rx="1" fill="currentColor" opacity="0.9" />
+                <rect x="9" y="7" width="3" height="5" rx="1" fill="currentColor" opacity="0.5" />
               </svg>
               <span>Bottom</span>
             </button>
@@ -151,28 +146,16 @@
           <div class="prop-field">
             <label>Font Family</label>
             <div class="font-select-wrap">
-              <select
-                class="font-select"
-                :value="el.fontFamily || 'Inter, sans-serif'"
-                @change="update('fontFamily', $event.target.value)"
-              >
-                <optgroup
-                  v-for="cat in fontCategories" :key="cat"
-                  :label="cat"
-                >
-                  <option
-                    v-for="font in fontsByCategory(cat)" :key="font.value"
-                    :value="font.value"
-                    :style="{ fontFamily: font.value }"
-                  >{{ font.label }}</option>
+              <select class="font-select" :value="el.fontFamily || 'Inter, sans-serif'"
+                @change="update('fontFamily', $event.target.value)">
+                <optgroup v-for="cat in fontCategories" :key="cat" :label="cat">
+                  <option v-for="font in fontsByCategory(cat)" :key="font.value" :value="font.value"
+                    :style="{ fontFamily: font.value }">{{ font.label }}</option>
                 </optgroup>
               </select>
             </div>
             <!-- Live preview -->
-            <div
-              class="font-preview"
-              :style="{ fontFamily: el.fontFamily || 'Inter, sans-serif' }"
-            >
+            <div class="font-preview" :style="{ fontFamily: el.fontFamily || 'Inter, sans-serif' }">
               Aa — {{ el.label }}
             </div>
           </div>
@@ -180,13 +163,8 @@
           <div class="prop-field">
             <label>Font Size</label>
             <div class="input-with-unit">
-              <input
-                type="number"
-                :value="el.fontSize"
-                @change="update('fontSize', +$event.target.value)"
-               
-                min="1" max="800" step="1"
-              />
+              <input type="number" :value="el.fontSize" @change="update('fontSize', +$event.target.value)" min="1"
+                max="800" step="1" />
               <span class="unit">px</span>
             </div>
           </div>
@@ -194,24 +172,30 @@
           <div class="prop-field">
             <label>Color</label>
             <div class="color-row">
-              <input type="color" :value="el.color || '#000000'" @input="update('color', $event.target.value)" class="color-swatch" />
-              <input type="text" :value="el.color || '#000000'" @input="update('color', $event.target.value)" class="color-hex monospace" />
+              <input type="color" :value="el.color || '#000000'" @input="update('color', $event.target.value)"
+                class="color-swatch" />
+              <input type="text" :value="el.color || '#000000'" @input="update('color', $event.target.value)"
+                class="color-hex monospace" />
             </div>
           </div>
 
           <div class="prop-field">
             <label>Alignment</label>
             <div class="align-btns">
-              <button
-                v-for="align in ['left','center','right']"
-                :key="align"
-                class="align-btn"
-                :class="{ active: el.align === align }"
-                @click="update('align', align)"
-              >
-                <svg v-if="align === 'left'" width="14" height="14" viewBox="0 0 14 14"><path d="M1 2h12M1 5h7M1 8h10M1 11h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                <svg v-if="align === 'center'" width="14" height="14" viewBox="0 0 14 14"><path d="M1 2h12M3.5 5h7M2 8h10M4 11h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                <svg v-if="align === 'right'" width="14" height="14" viewBox="0 0 14 14"><path d="M1 2h12M6 5h7M3 8h10M7 11h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <button v-for="align in ['left', 'center', 'right']" :key="align" class="align-btn"
+                :class="{ active: el.align === align }" @click="update('align', align)">
+                <svg v-if="align === 'left'" width="14" height="14" viewBox="0 0 14 14">
+                  <path d="M1 2h12M1 5h7M1 8h10M1 11h6" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                </svg>
+                <svg v-if="align === 'center'" width="14" height="14" viewBox="0 0 14 14">
+                  <path d="M1 2h12M3.5 5h7M2 8h10M4 11h6" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                </svg>
+                <svg v-if="align === 'right'" width="14" height="14" viewBox="0 0 14 14">
+                  <path d="M1 2h12M6 5h7M3 8h10M7 11h6" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                </svg>
               </button>
             </div>
           </div>
@@ -219,9 +203,12 @@
           <div class="prop-field">
             <label>Weight</label>
             <div class="weight-btns">
-              <button class="weight-btn" :class="{ active: el.fontWeight === 'normal' }" @click="update('fontWeight', 'normal')">Regular</button>
-              <button class="weight-btn" :class="{ active: el.fontWeight === '600' }" @click="update('fontWeight', '600')">Semi-Bold</button>
-              <button class="weight-btn" :class="{ active: el.fontWeight === 'bold' }" @click="update('fontWeight', 'bold')">Bold</button>
+              <button class="weight-btn" :class="{ active: el.fontWeight === 'normal' }"
+                @click="update('fontWeight', 'normal')">Regular</button>
+              <button class="weight-btn" :class="{ active: el.fontWeight === '600' }"
+                @click="update('fontWeight', '600')">Semi-Bold</button>
+              <button class="weight-btn" :class="{ active: el.fontWeight === 'bold' }"
+                @click="update('fontWeight', 'bold')">Bold</button>
             </div>
           </div>
         </div>
@@ -233,7 +220,8 @@
           <div class="prop-section-label">QR Options</div>
           <div class="prop-field">
             <label>Size (px)</label>
-            <input type="number" :value="el.size" @change="update('size', +$event.target.value)" min="32" max="1024" step="8" />
+            <input type="number" :value="el.size" @change="update('size', +$event.target.value)" min="32" max="1024"
+              step="8" />
             <span class="field-hint">Render resolution</span>
           </div>
         </div>
@@ -242,11 +230,17 @@
       <!-- Actions -->
       <div class="prop-section actions-section">
         <button class="action-btn duplicate-btn" @click="store.duplicateElement(el.id)">
-          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="4" y="4" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M1 9V2a1 1 0 011-1h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <rect x="4" y="4" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.5" />
+            <path d="M1 9V2a1 1 0 011-1h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
           Duplicate
         </button>
         <button class="action-btn delete-btn" @click="deleteEl">
-          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 3h9M5 3V1.5h3V3M4 3v7.5h5V3M5.5 5v4M7.5 5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M2 3h9M5 3V1.5h3V3M4 3v7.5h5V3M5.5 5v4M7.5 5v4" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" />
+          </svg>
           Delete
         </button>
       </div>
@@ -260,28 +254,71 @@
       </div>
       <div class="summary-row">
         <span>Elements</span>
-        <strong>{{ store.pages.reduce((a, p) => a + p.elements.length, 0) }}</strong>
+        <strong>{{store.pages.reduce((a, p) => a + p.elements.length, 0)}}</strong>
       </div>
     </div>
   </aside>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useTemplateStore } from '../stores/templateStore'
 import { FONTS } from '../utils/elementFactory'
 
 const store = useTemplateStore()
 const el = computed(() => store.selectedElement)
-defineEmits(['close'])
+const emit = defineEmits(['close'])
 
-const fontCategories = computed(() => [...new Set(FONTS.map(f => f.category))])
-function fontsByCategory(cat) { return FONTS.filter(f => f.category === cat) }
+// Swipe handling
+const touchStartY = ref(0)
+const touchCurrentY = ref(0)
+const isSwiping = ref(false)
+const swipeOffset = ref(0)
+
+const mobileStyle = computed(() => {
+  if (window.innerWidth > 768) return {}
+  if (isSwiping.value) {
+    return {
+      transform: `translateY(${swipeOffset.value}px)`,
+      transition: 'none'
+    }
+  }
+  return {
+    transition: 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
+  }
+})
 
 const pctX = computed(() => el.value ? +(el.value.x * 100).toFixed(1) : 0)
 const pctY = computed(() => el.value ? +(el.value.y * 100).toFixed(1) : 0)
 const pctW = computed(() => el.value ? +(el.value.width * 100).toFixed(1) : 0)
 const pctH = computed(() => el.value ? +(el.value.height * 100).toFixed(1) : 0)
+
+const fontCategories = computed(() => [...new Set(FONTS.map(f => f.category))])
+function fontsByCategory(cat) { return FONTS.filter(f => f.category === cat) }
+
+function onTouchStart(e) {
+  if (window.innerWidth > 768) return
+  touchStartY.value = e.touches[0].clientY
+  isSwiping.value = true
+}
+
+function onTouchMove(e) {
+  if (!isSwiping.value) return
+  const currentY = e.touches[0].clientY
+  const diff = currentY - touchStartY.value
+  if (diff > 0) {
+    swipeOffset.value = diff
+  }
+}
+
+function onTouchEnd() {
+  if (!isSwiping.value) return
+  if (swipeOffset.value > 100) {
+    emit('close')
+  }
+  isSwiping.value = false
+  swipeOffset.value = 0
+}
 
 function update(key, value) {
   if (!el.value) return
@@ -292,12 +329,27 @@ function alignToPage(direction) {
   if (!el.value) return
   const e = el.value
   switch (direction) {
-    case 'left':   update('x', 0); break
+    case 'left': update('x', 0); break
     case 'hcenter': update('x', (1 - e.width) / 2); break
-    case 'right':  update('x', 1 - e.width); break
-    case 'top':    update('y', 0); break
+    case 'right': update('x', 1 - e.width); break
+    case 'top': update('y', 0); break
     case 'vcenter': update('y', (1 - e.height) / 2); break
     case 'bottom': update('y', 1 - e.height); break
+  }
+}
+
+function isPageAligned(direction) {
+  if (!el.value) return false
+  const e = el.value
+  const eps = 0.001
+  switch (direction) {
+    case 'left':    return Math.abs(e.x) < eps
+    case 'hcenter': return Math.abs(e.x - (1 - e.width) / 2) < eps
+    case 'right':   return Math.abs(e.x - (1 - e.width)) < eps
+    case 'top':     return Math.abs(e.y) < eps
+    case 'vcenter': return Math.abs(e.y - (1 - e.height) / 2) < eps
+    case 'bottom':  return Math.abs(e.y - (1 - e.height)) < eps
+    default:        return false
   }
 }
 
@@ -325,11 +377,13 @@ function deleteEl() {
   align-items: baseline;
   gap: 8px;
 }
+
 .panel-title {
   font-family: 'DM Serif Display', serif;
   font-size: 15px;
   color: var(--text);
 }
+
 .panel-sub {
   font-size: 11px;
   color: var(--accent);
@@ -349,10 +403,12 @@ function deleteEl() {
   text-align: center;
   gap: 8px;
 }
+
 .empty-icon {
   font-size: 28px;
   color: var(--ink-500);
 }
+
 .empty-state p {
   font-size: 12px;
   color: var(--muted);
@@ -367,6 +423,7 @@ function deleteEl() {
   flex-direction: column;
   gap: 10px;
 }
+
 .prop-section-label {
   font-size: 10px;
   font-weight: 600;
@@ -387,11 +444,13 @@ function deleteEl() {
   flex-direction: column;
   gap: 4px;
 }
+
 .prop-field label {
   font-size: 11px;
   color: var(--muted);
   font-weight: 500;
 }
+
 .prop-field input[type="text"],
 .prop-field input[type="number"] {
   background: var(--ink-800);
@@ -405,10 +464,15 @@ function deleteEl() {
   width: 100%;
   transition: border-color 0.15s;
 }
+
 .prop-field input:focus {
   border-color: var(--accent);
 }
-.monospace { font-family: 'JetBrains Mono', monospace !important; }
+
+.monospace {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
 .field-hint {
   font-size: 10px;
   color: var(--ink-500);
@@ -421,6 +485,7 @@ function deleteEl() {
   flex-direction: column;
   gap: 6px;
 }
+
 .align-row-label {
   font-size: 10px;
   color: var(--muted);
@@ -428,11 +493,13 @@ function deleteEl() {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
+
 .align-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 5px;
 }
+
 .align-page-btn {
   display: flex;
   flex-direction: column;
@@ -450,19 +517,28 @@ function deleteEl() {
   transition: all 0.15s;
   line-height: 1;
 }
+
 .align-page-btn:hover {
   background: var(--ink-700);
   border-color: var(--accent);
   color: var(--accent);
 }
+
 .align-page-btn:active {
   transform: scale(0.94);
-  background: rgba(232,255,90,0.1);
+  background: rgba(232, 255, 90, 0.1);
+}
+
+.align-page-btn.active {
+  background: rgba(232, 255, 90, 0.1);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .font-select-wrap {
   position: relative;
 }
+
 .font-select {
   width: 100%;
   background: var(--ink-800);
@@ -482,7 +558,11 @@ function deleteEl() {
   padding-right: 28px;
   transition: border-color 0.15s;
 }
-.font-select:focus { border-color: var(--accent); }
+
+.font-select:focus {
+  border-color: var(--accent);
+}
+
 .font-select optgroup {
   background: var(--ink-800);
   color: var(--muted);
@@ -491,6 +571,7 @@ function deleteEl() {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+
 .font-select option {
   background: var(--ink-800);
   color: var(--text);
@@ -500,10 +581,10 @@ function deleteEl() {
 
 .font-preview {
   margin-top: 6px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   background: var(--ink-700);
   border-radius: 6px;
-  font-size: 18px;
+  font-size: 13px;
   color: var(--text-dim);
   border: 1px solid var(--border);
   white-space: nowrap;
@@ -527,8 +608,8 @@ function deleteEl() {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--accent);
-  background: rgba(232,255,90,0.1);
-  border: 1px solid rgba(232,255,90,0.25);
+  background: rgba(232, 255, 90, 0.1);
+  border: 1px solid rgba(232, 255, 90, 0.25);
   padding: 1px 5px;
   border-radius: 4px;
   margin-left: 6px;
@@ -545,8 +626,8 @@ function deleteEl() {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--accent);
-  background: rgba(232,255,90,0.08);
-  border: 1px solid rgba(232,255,90,0.2);
+  background: rgba(232, 255, 90, 0.08);
+  border: 1px solid rgba(232, 255, 90, 0.2);
   padding: 1px 5px;
   border-radius: 4px;
   margin-left: 6px;
@@ -557,9 +638,11 @@ function deleteEl() {
   display: flex;
   align-items: center;
 }
+
 .input-with-unit input {
   border-radius: 6px 0 0 6px !important;
 }
+
 .unit {
   background: var(--ink-700);
   border: 1px solid var(--border);
@@ -576,6 +659,7 @@ function deleteEl() {
   align-items: center;
   gap: 8px;
 }
+
 .color-swatch {
   width: 34px !important;
   height: 34px;
@@ -584,6 +668,7 @@ function deleteEl() {
   cursor: pointer;
   flex-shrink: 0;
 }
+
 .color-hex {
   flex: 1;
 }
@@ -592,6 +677,7 @@ function deleteEl() {
   display: flex;
   gap: 6px;
 }
+
 .align-btn {
   flex: 1;
   padding: 7px;
@@ -605,10 +691,12 @@ function deleteEl() {
   justify-content: center;
   transition: all 0.15s;
 }
+
 .align-btn:hover {
   background: var(--ink-700);
   color: var(--text);
 }
+
 .align-btn.active {
   background: rgba(232, 255, 90, 0.1);
   border-color: var(--accent);
@@ -619,6 +707,7 @@ function deleteEl() {
   display: flex;
   gap: 4px;
 }
+
 .weight-btn {
   flex: 1;
   padding: 6px 4px;
@@ -631,9 +720,14 @@ function deleteEl() {
   transition: all 0.15s;
   white-space: nowrap;
 }
-.weight-btn:hover { background: var(--ink-700); color: var(--text); }
+
+.weight-btn:hover {
+  background: var(--ink-700);
+  color: var(--text);
+}
+
 .weight-btn.active {
-  background: rgba(232,255,90,0.1);
+  background: rgba(232, 255, 90, 0.1);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -642,6 +736,7 @@ function deleteEl() {
   flex-direction: row !important;
   gap: 8px !important;
 }
+
 .action-btn {
   flex: 1;
   display: flex;
@@ -658,11 +753,13 @@ function deleteEl() {
   font-family: 'DM Sans', sans-serif;
   transition: all 0.15s;
 }
+
 .duplicate-btn:hover {
   background: var(--ink-700);
   color: var(--text);
   border-color: var(--ink-500);
 }
+
 .delete-btn:hover {
   background: rgba(255, 80, 80, 0.1);
   color: #ff6060;
@@ -675,6 +772,7 @@ function deleteEl() {
   border-top: 1px solid var(--border);
   background: var(--ink-950);
 }
+
 .summary-title {
   font-size: 10px;
   font-weight: 600;
@@ -684,6 +782,7 @@ function deleteEl() {
   font-family: 'JetBrains Mono', monospace;
   margin-bottom: 8px;
 }
+
 .summary-row {
   display: flex;
   justify-content: space-between;
@@ -691,6 +790,7 @@ function deleteEl() {
   color: var(--text-dim);
   padding: 2px 0;
 }
+
 .summary-row strong {
   color: var(--accent);
   font-family: 'JetBrains Mono', monospace;
@@ -714,7 +814,10 @@ function deleteEl() {
   flex-shrink: 0;
   transition: all 0.15s;
 }
-.panel-close-btn:hover { color: var(--text); }
+
+.panel-close-btn:hover {
+  color: var(--text);
+}
 
 @media (max-width: 768px) {
   .side-panel {
@@ -732,13 +835,25 @@ function deleteEl() {
     z-index: 300;
     transform: translateY(100%);
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
   }
+
   .panel-open {
-    transform: translateY(0) !important;
+    transform: translateY(0);
   }
-  .panel-close-btn { display: flex; }
-  .panel-header { padding-top: 12px; }
+
+  .side-panel.is-swiping {
+    transition: none !important;
+  }
+
+  .panel-close-btn {
+    display: flex;
+  }
+
+  .panel-header {
+    padding-top: 12px;
+  }
+
   /* Drag handle */
   .panel-header::before {
     content: '';

@@ -8,7 +8,7 @@ export const useTemplateStore = defineStore('template', () => {
   const selectedElementId = ref(null)
   const currentPage = ref(0)
   const previewMode = ref(false)
-  const zoom = ref(0.25)
+  const zoom = ref(0.15)
   const loading = ref(false)
   const loadingMessage = ref('')
 
@@ -17,6 +17,7 @@ export const useTemplateStore = defineStore('template', () => {
     ticket_type: 'VIP',
     pass_code: 'A4X-991',
     qr_code: 'https://example.com/ticket/TKT-2024-001',
+    label: 'General Admission',
     name: 'Jane Doe',
     email: 'jane.doe@example.com',
     attendee_name: 'Jane Doe',

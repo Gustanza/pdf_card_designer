@@ -52,6 +52,14 @@ export const PREDEFINED_ELEMENTS = [
     defaults: { fontSize: 80, fontWeight: '600', align: 'center', color: '#000000', fontFamily: '"Courier Prime", monospace' },
   },
   {
+    id: 'label',
+    label: 'Label',
+    key: 'label',
+    type: 'text',
+    icon: 'label',
+    defaults: { fontSize: 60, fontWeight: 'normal', align: 'left', color: '#000000', fontFamily: 'Inter, sans-serif' },
+  },
+  {
     id: 'qr-code',
     label: 'QR Code',
     key: 'qr_code',
